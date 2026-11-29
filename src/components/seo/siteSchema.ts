@@ -14,6 +14,12 @@ export const siteSchema = (locale: string, site: SiteConfig) => {
   ].filter(href => href.startsWith("http"));
   const uk = locale === "uk";
   const phone = `+${site.phone.replace(/\D/g, "")}`;
+  const address = {
+    "@type": "PostalAddress",
+    addressLocality: uk ? "Київ" : "Киев",
+    addressCountry: "UA",
+  };
+  const image = `${SITE_URL}/images/seo-default.webp`;
 
   return {
     "@context": "https://schema.org",
@@ -53,17 +59,16 @@ export const siteSchema = (locale: string, site: SiteConfig) => {
           ? "Олександр Ситников — адвокат"
           : "Александр Сытников — адвокат",
         url: `${SITE_URL}/${locale}`,
-        image: `${SITE_URL}/images/seo-default.webp`,
+        image,
+        // optional for Google's local business result; without it the Rich
+        // Results Test shows a warning
+        priceRange: "$$",
         telephone: phone,
         email: site.email,
         founder: { "@id": PERSON_ID },
         parentOrganization: { "@id": BRAND_ID },
         areaServed: { "@type": "Country", name: "Ukraine" },
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: uk ? "Київ" : "Киев",
-          addressCountry: "UA",
-        },
+        address,
         openingHoursSpecification: {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
@@ -78,6 +83,8 @@ export const siteSchema = (locale: string, site: SiteConfig) => {
         name: uk ? "Олександр Ситников" : "Александр Сытников",
         url: `${SITE_URL}/${locale}`,
         logo: `${SITE_URL}/apple-icon.png`,
+        image,
+        address,
         email: site.email,
         telephone: phone,
         founder: { "@id": PERSON_ID },
