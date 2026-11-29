@@ -1,15 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 
-import JsonLd from "@/components/seo/JsonLd";
-import { ORG_ID, PERSON_ID } from "@/components/seo/siteSchema";
 import { Link } from "@/i18n/navigation";
 import { getAllAnnouncements } from "@/lib/sanity/queries/queries";
 import { AnnouncementItem } from "@/lib/sanity/types/queryTypes";
 import { ROUTES } from "@/constants/routes";
-import { getSiteContacts } from "@/lib/siteSettings";
+import { getSiteConfig } from "@/lib/siteSettings";
 import { cn } from "@/utils/cn";
-import { SITE_URL } from "@/utils/getBaseUrl";
 import { Locale } from "@/types/locale";
 
 import LineIcon, { Rings } from "../homepage/LineIcon";
@@ -100,47 +97,6 @@ const RegisterLink = ({
     {label}
   </a>
 );
-
-/** schema.org Event for every announcement (all have a start date). */
-const eventLd = (item: AnnouncementItem, lang: Locale) => {
-  const pageUrl = `${SITE_URL}/${lang}${ROUTES.ANNOUNCEMENTS}`;
-  const online = item.format === "online";
-  const offline = item.format === "offline";
-  return {
-    "@type": "Event",
-    name: sentence(item.title[lang] || item.title.uk),
-    description: item.description[lang] || item.description.uk,
-    startDate: item.startDate,
-    eventStatus: "https://schema.org/EventScheduled",
-    ...(online && {
-      eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
-      location: {
-        "@type": "VirtualLocation",
-        url: item.registrationUrl || pageUrl,
-      },
-    }),
-    ...(offline && {
-      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-      ...(item.place && {
-        location: { "@type": "Place", name: item.place, address: item.place },
-      }),
-    }),
-    ...(item.previewImage?.url && { image: [item.previewImage.url] }),
-    organizer: { "@id": ORG_ID },
-    performer: { "@id": PERSON_ID },
-    ...(item.price !== undefined &&
-      item.price !== null && {
-        isAccessibleForFree: item.price === 0,
-        offers: {
-          "@type": "Offer",
-          price: item.price,
-          priceCurrency: "UAH",
-          url: item.registrationUrl || pageUrl,
-          availability: "https://schema.org/InStock",
-        },
-      }),
-  };
-};
 
 const EventCard = ({
   item,
@@ -238,7 +194,7 @@ const EventCard = ({
 /** «Анонси»: what is coming next (or how not to miss it) and the event archive. */
 const AnnouncementsView = async ({ lang }: { lang: Locale }) => {
   const t = await getTranslations("announcementsPage");
-  const contacts = await getSiteContacts();
+  const contacts = await getSiteConfig();
   const list = await getAllAnnouncements();
   const now = Date.now();
   const upcoming = list
@@ -246,9 +202,7 @@ const AnnouncementsView = async ({ lang }: { lang: Locale }) => {
     .sort((a, b) => +new Date(a.startDate) - +new Date(b.startDate));
   const past = list.filter(a => new Date(a.startDate).getTime() < now);
   const next = upcoming[0];
-  const telegram = contacts.socialLinks.find(
-    s => s.label === "Telegram"
-  )?.href;
+  const telegram = contacts.telegram;
   const labels: Labels = {
     soon: t("v2.soon"),
     done: t("v2.done"),
@@ -270,14 +224,6 @@ const AnnouncementsView = async ({ lang }: { lang: Locale }) => {
 
   return (
     <>
-      {list.length > 0 && (
-        <JsonLd
-          data={{
-            "@context": "https://schema.org",
-            "@graph": list.map(a => eventLd(a, lang)),
-          }}
-        />
-      )}
       <section className="relative isolate overflow-hidden bg-dark text-light">
         <div
           aria-hidden

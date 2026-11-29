@@ -3,7 +3,7 @@ import Image from "next/image";
 
 import { TelegramIcon } from "@/components/shared/icons";
 import { APPLICATION } from "@/constants/application";
-import { getSiteContacts } from "@/lib/siteSettings";
+import { getSiteConfig } from "@/lib/siteSettings";
 
 import ModalTrigger from "../module/modal/ModalTrigger";
 import LineIcon, { LineIconName, Rings } from "./LineIcon";
@@ -26,14 +26,12 @@ const formatPhone = (phone: string) => {
 /** Consultation: offer + services on the left, a composed portrait on the right. */
 const HomeConsultation = async () => {
   const t = await getTranslations("homepage.consultation");
-  const contacts = await getSiteContacts();
+  const contacts = await getSiteConfig();
   const messages = await getMessages();
   const practice = (
     messages.servicepage.practice.practiceList as string[]
   ).slice(0, 6);
-  const telegram = contacts.socialLinks.find(
-    s => s.label === "Telegram"
-  )?.href;
+  const telegram = contacts.telegram;
 
   return (
     <section className="relative isolate overflow-hidden bg-dark py-14 text-light md:py-20 xl:py-[100px]">

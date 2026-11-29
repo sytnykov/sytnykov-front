@@ -11,7 +11,7 @@ import { checkThanks } from "@/lib/payments/wayforpay";
 import { getCourseThanks } from "@/lib/sanity/queries/courses";
 import { pick } from "@/lib/sanity/types/courseBlocks";
 import { ROUTES } from "@/constants/routes";
-import { getSiteContacts } from "@/lib/siteSettings";
+import { getSiteConfig } from "@/lib/siteSettings";
 import { normalizeTitle } from "@/utils/courseImage";
 import { IS_PREVIEW } from "@/utils/env";
 import { Locale } from "@/types/locale";
@@ -54,7 +54,7 @@ const ThanksPage = async ({
   const { locale, slug } = await params;
   const { status = "", amount, currency, order, v } = await searchParams;
   const t = await getTranslations("thanks");
-  const contacts = await getSiteContacts();
+  const contacts = await getSiteConfig();
 
   // the prototype course exists only on the preview copy
   const isPrototype = slug === "prototype" && IS_PREVIEW;
@@ -63,9 +63,7 @@ const ThanksPage = async ({
         title: COURSE_PROTOTYPE.title,
         slug: "prototype",
         category: undefined,
-        telegramGroupUrl: contacts.socialLinks.find(
-          s => s.label === "Telegram"
-        )?.href,
+        telegramGroupUrl: contacts.telegram,
         flowStart: COURSE_PROTOTYPE.flowStart,
       }
     : await getCourseThanks(slug).catch(() => null);

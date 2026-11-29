@@ -1,56 +1,72 @@
+import { getTranslations } from "next-intl/server";
+
 import { PainsBlock as Pains, pick } from "@/lib/sanity/types/courseBlocks";
 import { cn } from "@/utils/cn";
 
-import LineIcon from "../../homepage/LineIcon";
 import SectionHead from "../../homepage/SectionHead";
 import { BlockCtx } from "./shared";
 
-/**
- * + Pains, fears and objections of the audience: each point with an optional
- * answer from the course. Hidden without a title or points.
- */
-const PainsBlock = ({ block, ctx }: { block: Pains; ctx: BlockCtx }) => {
-  const title = pick(block.title, ctx.locale);
-  const items = (block.items ?? [])
-    .map(i => ({
-      key: i._key,
-      title: pick(i.title, ctx.locale),
-      text: pick(i.text, ctx.locale),
-    }))
-    .filter(i => i.title);
-  if (!title || !items.length) return null;
-  const tile = ctx.bg === "bg-light" ? "bg-[#f3f6fd]" : "bg-light";
+/** Pains and fears of the audience → how the course answers each one. */
+const PainsBlock = async ({ block, ctx }: { block: Pains; ctx: BlockCtx }) => {
+  const t = await getTranslations("courseBuilder");
+  const items = (block.items ?? []).filter(i => pick(i.pain, ctx.locale));
+  if (!items.length) return null;
 
   return (
     <section className={cn("py-14 md:py-20 xl:py-[100px]", ctx.bg)}>
       <div className="container max-w-[1280px]">
-        <SectionHead title={title} />
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
-          {items.map(item => (
+        <SectionHead
+          title={
+            pick(block.title, ctx.locale) || t("defaults.coursePainsBlock")
+          }
+          descr={pick(block.lead, ctx.locale) || undefined}
+        />
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+          {items.map((it, idx) => (
             <li
-              key={item.key}
+              key={it._key}
               className={cn(
-                "flex items-start gap-4 rounded-[22px] p-5 md:p-6",
-                tile
+                "flex flex-col overflow-hidden rounded-[24px]",
+                ctx.bg === "bg-light" ? "bg-[#f3f6fd]" : "bg-light"
               )}
             >
-              <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-[#ff6b6b]/10 text-[#e25555]">
-                <LineIcon name="close" className="size-[18px]" />
-              </span>
-              <div className="min-w-0">
-                <h3 className="text-pretty text-[16px] font-semibold leading-[1.35] text-dark [overflow-wrap:anywhere] md:text-[17px]">
-                  {item.title}
-                </h3>
-                {item.text && (
-                  <p className="mt-2 flex items-start gap-2 text-[14px] leading-[1.55] text-dark/65 md:text-[15px]">
-                    <LineIcon
-                      name="check"
-                      className="mt-[3px] size-4 shrink-0 text-[#22b573]"
-                    />
-                    <span>{item.text}</span>
+              <div className="flex gap-3 p-5 pb-4 md:p-6 md:pb-5">
+                <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-dark text-[13px] font-semibold tabular-nums text-light">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-dark/60">
+                    {t("painLabel")}
                   </p>
-                )}
+                  <p className="mt-1 text-pretty text-[16px] font-semibold leading-[1.4] text-dark md:text-[17px]">
+                    {pick(it.pain, ctx.locale)}
+                  </p>
+                </div>
               </div>
+              {pick(it.solution, ctx.locale) && (
+                <div className="mt-auto flex gap-3 border-t border-dark/[0.06] bg-dark p-5 text-light md:p-6">
+                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-accent-strong">
+                    <svg aria-hidden viewBox="0 0 20 20" className="size-4">
+                      <path
+                        d="M4 10h11m-4-4 4 4-4 4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-accent">
+                      {t("solutionLabel")}
+                    </p>
+                    <p className="mt-1 text-pretty text-[15px] leading-[1.5] text-white/85">
+                      {pick(it.solution, ctx.locale)}
+                    </p>
+                  </div>
+                </div>
+              )}
             </li>
           ))}
         </ul>

@@ -3,6 +3,7 @@ import { normalizeTitle } from "@/utils/courseImage";
 
 import AboutBlock from "./AboutBlock";
 import AudienceBlock from "./AudienceBlock";
+import CurriculumBlock from "./CurriculumBlock";
 import FaqBlock from "./FaqBlock";
 import FinalCta from "./FinalCta";
 import FormatBlock from "./FormatBlock";
@@ -11,7 +12,6 @@ import { GalleryBlock, TextImageBlock, VideoBlock } from "./MediaBlocks";
 import PackagesBlock from "./PackagesBlock";
 import PainsBlock from "./PainsBlock";
 import ProgramBlock from "./ProgramBlock";
-import ProgramTreeBlock from "./ProgramTreeBlock";
 import ResultsBlock from "./ResultsBlock";
 import ReviewsBlock from "./ReviewsBlock";
 import TrainerBlock from "./TrainerBlock";
@@ -70,6 +70,10 @@ const CourseBuilder = ({
             return <WhyBlock key={block._key} block={block} ctx={ctx} />;
           case "courseTrainerBlock":
             return <TrainerBlock key={block._key} block={block} ctx={ctx} />;
+          case "coursePainsBlock":
+            return <PainsBlock key={block._key} block={block} ctx={ctx} />;
+          case "courseCurriculumBlock":
+            return <CurriculumBlock key={block._key} block={block} ctx={ctx} />;
           case "courseProgramBlock":
             return <ProgramBlock key={block._key} block={block} ctx={ctx} />;
           case "courseFormatBlock":
@@ -86,12 +90,6 @@ const CourseBuilder = ({
             return <TextImageBlock key={block._key} block={block} ctx={ctx} />;
           case "courseGalleryBlock":
             return <GalleryBlock key={block._key} block={block} ctx={ctx} />;
-          case "coursePainsBlock":
-            return <PainsBlock key={block._key} block={block} ctx={ctx} />;
-          case "courseProgramTreeBlock":
-            return (
-              <ProgramTreeBlock key={block._key} block={block} ctx={ctx} />
-            );
           default:
             return null;
         }
