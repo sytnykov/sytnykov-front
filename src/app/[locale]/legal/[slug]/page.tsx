@@ -6,11 +6,13 @@ import { LEGAL_DRAFTS } from "@/data/legalDrafts";
 
 import PrivacyContent from "@/components/legalPage/PrivacyContent";
 import TermsContent from "@/components/legalPage/TermsContent";
+import JsonLd from "@/components/seo/JsonLd";
+import { pageSchema } from "@/components/seo/seo";
 import RenderContent from "@/components/shared/renderContent/RenderContent";
 import { Link } from "@/i18n/navigation";
 import { getLegalPage } from "@/lib/sanity/queries/legal";
 import { LEGAL_PAGES, LegalSlug, legalPath } from "@/constants/legal";
-import { getSiteContacts } from "@/lib/siteSettings";
+import { getSiteConfig } from "@/lib/siteSettings";
 import { IS_PREVIEW } from "@/utils/env";
 import { generatePageMetadata } from "@/utils/generatePageMetaData";
 import { Locale } from "@/types/locale";
@@ -48,7 +50,7 @@ export async function generateMetadata({
     path: legalPath(slug),
     overrides: {
       title: `${t(`docs.${slug}`)} | sitnikov.com.ua`,
-      description: t("descr"),
+      description: t.has(`descrs.${slug}`) ? t(`descrs.${slug}`) : t("descr"),
       // service documents: keep them out of search results, follow links
       robots: { index: false, follow: true },
     },
@@ -60,7 +62,7 @@ const LegalPage = async ({ params }: { params: Params }) => {
   if (!isLegalSlug(slug)) notFound();
 
   const t = await getTranslations({ locale, namespace: "legal" });
-  const contacts = await getSiteContacts();
+  const contacts = await getSiteConfig();
   const doc = await getLegalPage(slug);
   const content = doc?.content?.[locale]?.length
     ? doc.content[locale]
@@ -73,8 +75,16 @@ const LegalPage = async ({ params }: { params: Params }) => {
       )
     : null;
 
+  const ld = pageSchema({
+    locale,
+    path: legalPath(slug),
+    name: title,
+    crumbs: [{ name: title, path: legalPath(slug) }],
+  });
+
   return (
     <>
+      <JsonLd data={ld} />
       <section className="relative isolate overflow-hidden bg-dark pb-12 pt-[120px] text-light md:pb-16 md:pt-[150px]">
         <div
           aria-hidden

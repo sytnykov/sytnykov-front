@@ -88,8 +88,55 @@ export type TextImageBlock = Base<"courseTextImageBlock"> & {
 };
 export type GalleryBlock = Base<"courseGalleryBlock"> & { images?: Img[] };
 
+/** Hierarchical program: weeks → modules → sections → segments → nuances. */
+export type CurriculumNuance = {
+  _key: string;
+  title?: L10n;
+  text?: L10n;
+  optional?: boolean;
+};
+export type CurriculumSegment = {
+  _key: string;
+  title?: L10n;
+  text?: L10n;
+  /** e.g. «Перехід до Тижня 3» */
+  note?: L10n;
+  nuances?: CurriculumNuance[];
+};
+export type CurriculumSection = {
+  _key: string;
+  title?: L10n;
+  segments?: CurriculumSegment[];
+};
+export type CurriculumModule = {
+  _key: string;
+  title?: L10n;
+  paid?: boolean;
+  /** modules either group segments into sections or list them directly */
+  sections?: CurriculumSection[];
+  segments?: CurriculumSegment[];
+};
+export type CurriculumWeek = {
+  _key: string;
+  title?: L10n;
+  goal?: L10n;
+  modules?: CurriculumModule[];
+};
+export type CurriculumBlock = Base<"courseCurriculumBlock"> & {
+  intro?: L10n;
+  weeks?: CurriculumWeek[];
+};
+
+/** Pains and fears of the audience, each with how the course answers it. */
+export type PainsBlock = Base<"coursePainsBlock"> & {
+  lead?: L10n;
+  items?: { _key: string; pain?: L10n; solution?: L10n }[];
+};
+
 export type CourseBlock =
   | HeroBlock
+  | PainsBlock
+  | CurriculumBlock
   | ResultsBlock
   | AudienceBlock
   | WhyBlock
@@ -102,26 +149,7 @@ export type CourseBlock =
   | FaqBlock
   | VideoBlock
   | TextImageBlock
-  | GalleryBlock
-  | PainsBlock
-  | ProgramTreeBlock;
-
-export type PainsBlock = Base<"coursePainsBlock"> & {
-  items?: { _key: string; title?: L10n; text?: L10n }[];
-};
-
-/** One point of a hierarchical program (тиждень → … → нюанс). */
-export type ProgramNode = {
-  _key: string;
-  title?: L10n;
-  description?: L10n;
-  children?: ProgramNode[];
-};
-
-export type ProgramTreeBlock = Base<"courseProgramTreeBlock"> & {
-  /** null while the referenced program is not published */
-  program?: { title?: L10n; items?: ProgramNode[] } | null;
-};
+  | GalleryBlock;
 
 export type Trainer = {
   name?: L10n;

@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 
-import { getSiteContacts } from "@/lib/siteSettings";
+import { getSiteConfig } from "@/lib/siteSettings";
 import { APPLICATION } from "@/constants/application";
 import { ROUTES } from "@/constants/routes";
 
@@ -22,7 +22,7 @@ const HomeBottomCTA = async ({
 }) => {
   const t = await getTranslations("homepage.final");
   const tContacts = await getTranslations("contactsPage.v2");
-  const { phone } = await getSiteContacts();
+  const { phone } = await getSiteConfig();
 
   return (
     <section className="bg-[#f3f6fd] md:px-6 md:pb-6">

@@ -1,33 +1,49 @@
 import { cn } from "@/utils/cn";
 
-/**
- * «Відгуки в Google»: the practice's Google Business Profile. Rendered only
- * when the link is set in the admin (Налаштування сайту → Відео та відгуки).
- */
+/** «Відгуки в Google» — link to the Google Business profile reviews. */
 const GoogleReviewsLink = ({
   href,
   label,
   className,
 }: {
-  href?: string;
+  href: string;
   label: string;
   className?: string;
-}) =>
-  href ? (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn("inline-flex items-center gap-2", className)}
-    >
-      <svg aria-hidden viewBox="0 0 20 20" className="size-[18px] shrink-0">
+}) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className={cn(
+      "inline-flex h-11 items-center gap-2.5 rounded-full bg-white/[0.08] pl-2 pr-4 text-[14px] font-semibold text-light shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)] transition-colors duration-300 hover:bg-white/[0.14]",
+      className
+    )}
+  >
+    <span className="grid size-7 place-items-center rounded-full bg-white">
+      <svg aria-hidden viewBox="0 0 24 24" className="size-4">
         <path
-          d="m10 2.5 2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7L10 2.5Z"
-          fill="#fbbc04"
+          fill="#4285F4"
+          d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7Z"
+        />
+        <path
+          fill="#34A853"
+          d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24Z"
+        />
+        <path
+          fill="#FBBC05"
+          d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1Z"
+        />
+        <path
+          fill="#EA4335"
+          d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9Z"
         />
       </svg>
-      {label}
-    </a>
-  ) : null;
+    </span>
+    <span aria-hidden className="tracking-[1px] text-[#fbbc05]">
+      ★★★★★
+    </span>
+    {label}
+  </a>
+);
 
 export default GoogleReviewsLink;

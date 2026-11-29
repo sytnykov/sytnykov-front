@@ -3,17 +3,19 @@
 import { useTranslations } from "next-intl";
 
 import LocaleSwitcher from "@/components/shared/localSwitcher/LocalSwitcher";
+import { SOCIAL_ICONS } from "@/components/shared/socialIcons";
 import { Link, usePathname } from "@/i18n/navigation";
-import type { SiteContacts } from "@/lib/siteSettings";
+import type { SocialLink } from "@/lib/siteSettings";
 import { ROUTES } from "@/constants/routes";
 import { cn } from "@/utils/cn";
 
 import CloseButton from "./CloseButton";
 
 interface BurgerMenuMobTabProps {
+  phone: string;
+  socials: SocialLink[];
   isOpen: boolean;
   closeMenu: () => void;
-  contacts: Pick<SiteContacts, "phone" | "socialLinks">;
 }
 
 const formatPhone = (phone: string) => {
@@ -21,7 +23,12 @@ const formatPhone = (phone: string) => {
   return `+${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5, 8)} ${d.slice(8, 10)} ${d.slice(10)}`;
 };
 
-const BurgerMenu = ({ isOpen, closeMenu, contacts }: BurgerMenuMobTabProps) => {
+const BurgerMenu = ({
+  isOpen,
+  closeMenu,
+  phone,
+  socials,
+}: BurgerMenuMobTabProps) => {
   const t = useTranslations("header.nav");
   const pathname = usePathname();
 
@@ -35,8 +42,6 @@ const BurgerMenu = ({ isOpen, closeMenu, contacts }: BurgerMenuMobTabProps) => {
     { title: t("gallery"), path: ROUTES.GALLERY },
     { title: t("contacts"), path: ROUTES.CONTACTS },
   ];
-
-  const socials = contacts.socialLinks.filter(({ href }) => href !== "#");
 
   return (
     <div
@@ -110,14 +115,14 @@ const BurgerMenu = ({ isOpen, closeMenu, contacts }: BurgerMenuMobTabProps) => {
           {t("cta")}
         </Link>
         <a
-          href={`tel:+${contacts.phone.replace(/\D/g, "")}`}
+          href={`tel:+${phone.replace(/\D/g, "")}`}
           className="flex h-[50px] items-center justify-center rounded-full border border-white/25 text-[15px] font-semibold tabular-nums transition-colors duration-300 hover:border-white"
         >
-          {formatPhone(contacts.phone)}
+          {formatPhone(phone)}
         </a>
         {socials.length > 0 && (
           <ul className="flex justify-center gap-2 pt-2">
-            {socials.map(({ href, label, icon }) => (
+            {socials.map(({ href, label }) => (
               <li key={label}>
                 <a
                   href={href}
@@ -126,7 +131,7 @@ const BurgerMenu = ({ isOpen, closeMenu, contacts }: BurgerMenuMobTabProps) => {
                   aria-label={label}
                   className="grid size-11 place-items-center rounded-full bg-white/[0.06] text-white/80 transition-colors duration-300 hover:bg-accent hover:text-light [&_svg]:size-5"
                 >
-                  {icon}
+                  {SOCIAL_ICONS[label]}
                 </a>
               </li>
             ))}

@@ -1,4 +1,4 @@
-import type { SiteContacts } from "@/lib/siteSettings";
+import type { SiteConfig } from "@/lib/siteSettings";
 import { SITE_URL } from "@/utils/getBaseUrl";
 
 export const PERSON_ID = `${SITE_URL}/#person`;
@@ -7,13 +7,13 @@ export const ORG_ID = `${SITE_URL}/#organization`;
 export const BRAND_ID = `${SITE_URL}/#brand`;
 
 /** Person + professional service + website: shared by every page. */
-export const siteSchema = (locale: string, contacts: SiteContacts) => {
-  const uk = locale === "uk";
-  const phone = `+${contacts.phone.replace(/\D/g, "")}`;
+export const siteSchema = (locale: string, site: SiteConfig) => {
   const sameAs = [
-    ...contacts.socialLinks.map(({ href }) => href),
-    contacts.googleReviewsUrl ?? "",
+    ...site.socialLinks.map(l => l.href),
+    ...(site.googleReviewsUrl ? [site.googleReviewsUrl] : []),
   ].filter(href => href.startsWith("http"));
+  const uk = locale === "uk";
+  const phone = `+${site.phone.replace(/\D/g, "")}`;
 
   return {
     "@context": "https://schema.org",
@@ -27,7 +27,7 @@ export const siteSchema = (locale: string, contacts: SiteContacts) => {
           : "Адвокат, судья Высшего административного суда Украины в отставке",
         url: `${SITE_URL}/${locale}`,
         image: `${SITE_URL}/images/homepage/home-hero-person-hq.webp`,
-        email: contacts.email,
+        email: site.email,
         telephone: phone,
         knowsAbout: uk
           ? [
@@ -55,7 +55,7 @@ export const siteSchema = (locale: string, contacts: SiteContacts) => {
         url: `${SITE_URL}/${locale}`,
         image: `${SITE_URL}/images/seo-default.webp`,
         telephone: phone,
-        email: contacts.email,
+        email: site.email,
         founder: { "@id": PERSON_ID },
         parentOrganization: { "@id": BRAND_ID },
         areaServed: { "@type": "Country", name: "Ukraine" },
@@ -78,13 +78,13 @@ export const siteSchema = (locale: string, contacts: SiteContacts) => {
         name: uk ? "Олександр Ситников" : "Александр Сытников",
         url: `${SITE_URL}/${locale}`,
         logo: `${SITE_URL}/apple-icon.png`,
-        email: contacts.email,
+        email: site.email,
         telephone: phone,
         founder: { "@id": PERSON_ID },
         contactPoint: {
           "@type": "ContactPoint",
           telephone: phone,
-          email: contacts.email,
+          email: site.email,
           contactType: "customer service",
           availableLanguage: ["uk", "ru"],
         },

@@ -7,6 +7,9 @@ import AboutHero from "@/components/experiencepage/AboutHero";
 import AboutPath from "@/components/experiencepage/AboutPath";
 import ThanksLetters from "@/components/experiencepage/ThanksLetters";
 import HomeBottomCTA from "@/components/homepage/HomeBottomCTA";
+import JsonLd from "@/components/seo/JsonLd";
+import { SECTION_NAMES, pageSchema } from "@/components/seo/seo";
+import { PERSON_ID } from "@/components/seo/siteSchema";
 import { ROUTES } from "@/constants/routes";
 import { generatePageMetadata } from "@/utils/generatePageMetaData";
 
@@ -30,8 +33,20 @@ const ExperiencePage = async ({
   params: Promise<{ locale: Locale }>;
 }) => {
   const { locale } = await params;
+  const ld = pageSchema({
+    locale,
+    type: ["AboutPage", "ProfilePage"],
+    path: ROUTES.EXPERIENCE,
+    name: SECTION_NAMES.experience[locale],
+    crumbs: [
+      { name: SECTION_NAMES.experience[locale], path: ROUTES.EXPERIENCE },
+    ],
+    mainEntity: { "@id": PERSON_ID },
+  });
+
   return (
     <>
+      <JsonLd data={ld} />
       <AboutHero />
       <AboutPath />
       <AboutExpertise />

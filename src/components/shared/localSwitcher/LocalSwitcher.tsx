@@ -2,23 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 
-import { cn } from "@/utils/cn";
-
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+import { cn } from "@/utils/cn";
 import { Locale } from "@/types/locale";
-
-const loadLocaleMenu = () => import("./LocaleMenu");
-// the list (and its animation library) is fetched on first use
-const LocaleMenu = dynamic(loadLocaleMenu, { ssr: false });
 
 const LocaleSwitcher = () => {
   const [isOpen, setIsOpen] = useState(false);
-  // stays true after the first opening so the closing animation can play
-  const [wasOpened, setWasOpened] = useState(false);
 
   const currentLocale = useLocale();
   const pathName = usePathname();
@@ -26,6 +19,7 @@ const LocaleSwitcher = () => {
   const searchParams = useSearchParams();
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const locales = routing.locales;
 
   const handleLocaleChange = (newLocale: Locale) => {
     const hash = window.location.hash;
@@ -70,15 +64,10 @@ const LocaleSwitcher = () => {
   return (
     <div className="relative" ref={dropdownRef}>
       <button
-        onClick={() => {
-          setWasOpened(true);
-          setIsOpen(!isOpen);
-        }}
-        onPointerEnter={loadLocaleMenu}
-        onFocus={loadLocaleMenu}
+        onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 px-3 py-2 outline-none"
       >
-        <span className="text-light font-bold leading-tight">
+        <span className="font-bold leading-tight text-light">
           {currentLocale === "uk" ? "UA" : "RU"}
         </span>
         <Image
@@ -93,13 +82,33 @@ const LocaleSwitcher = () => {
         />
       </button>
 
-      {wasOpened && (
-        <LocaleMenu
-          isOpen={isOpen}
-          currentLocale={currentLocale}
-          onSelect={handleLocaleChange}
-        />
-      )}
+      {/* CSS transition instead of framer-motion: keeps ~40 KB of JS off every page */}
+      <div
+        className={cn(
+          "absolute right-0 z-50 mt-1 w-[65px] rounded-[8px] bg-light shadow-md transition-[opacity,transform,visibility] duration-300",
+          isOpen
+            ? "visible translate-y-0 opacity-100"
+            : "invisible -translate-y-2.5 opacity-0"
+        )}
+      >
+        {locales.map(locale => (
+          <button
+            key={locale}
+            onClick={() => handleLocaleChange(locale)}
+            className={`flex w-full items-center px-4 py-2`}
+          >
+            <span
+              className={` ${
+                currentLocale === locale
+                  ? "text-14med xl:text-16med text-accent"
+                  : "text-14reg xl:text-16reg text-dark"
+              }`}
+            >
+              {locale === "uk" ? "UA" : "RU"}
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 };
