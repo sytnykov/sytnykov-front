@@ -1,13 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
-export type LetterView = { url: string; alt: string; caption?: string };
+export type LetterView = {
+  url: string;
+  alt: string;
+  /** width / height of the scan */
+  ratio: number;
+  org?: string;
+  note?: string;
+};
 
 type Labels = { open: string; prev: string; next: string; close: string };
 
-/** Letters as paper cards; a click opens the full-screen viewer (as in the gallery). */
+/**
+ * Letters and awards as paper scans at their own proportions: on a phone and
+ * tablet a swipeable row of equal height, from lg a justified wall where
+ * portrait letters and landscape diplomas share rows without cropping (the
+ * last, unfinished row keeps its natural height). A click opens the viewer.
+ */
 const ThanksLettersGrid = ({
   letters,
   labels,
@@ -44,32 +56,64 @@ const ThanksLettersGrid = ({
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
+      <ul className="-mx-8 flex snap-x snap-mandatory scroll-px-8 items-start gap-3 overflow-x-auto px-8 pb-2 [scrollbar-width:none] md:gap-4 lg:mx-0 lg:flex-wrap lg:gap-x-4 lg:gap-y-9 lg:overflow-visible lg:px-0 lg:pb-0 xl:gap-x-5 [&::-webkit-scrollbar]:hidden">
         {letters.map((letter, i) => (
-          <li key={letter.url}>
+          <li
+            key={letter.url}
+            style={{ "--r": letter.ratio } as CSSProperties}
+            className="w-[calc(var(--r)*220px)] min-w-0 shrink-0 snap-start md:w-[calc(var(--r)*300px)] lg:w-auto lg:shrink lg:grow-[var(--r)] lg:basis-[calc(var(--r)*210px)] xl:basis-[calc(var(--r)*260px)]"
+          >
             <button
               type="button"
               onClick={() => open(i)}
               aria-label={`${labels.open}: ${letter.alt}`}
               className="group flex w-full flex-col text-left"
             >
-              <span className="relative block aspect-[3/4] w-full overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgba(9,17,41,0.06),0_18px_40px_-28px_rgba(9,17,41,0.45)] transition-[transform,box-shadow] duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_30px_60px_-30px_rgba(9,17,41,0.5)]">
+              <span
+                style={{ aspectRatio: letter.ratio }}
+                className="relative block w-full overflow-hidden rounded-[6px] bg-white shadow-[0_1px_2px_rgba(9,17,41,0.08),0_22px_44px_-30px_rgba(9,17,41,0.5)] ring-1 ring-dark/[0.06] transition-[transform,box-shadow] duration-500 ease-out group-hover:-translate-y-1 group-hover:shadow-[0_2px_4px_rgba(9,17,41,0.06),0_34px_60px_-30px_rgba(9,17,41,0.55)] group-focus-visible:ring-2 group-focus-visible:ring-accent-strong"
+              >
                 <Image
                   src={letter.url}
                   alt={letter.alt}
                   fill
-                  sizes="(min-width: 1280px) 290px, (min-width: 768px) 30vw, 46vw"
-                  className="object-contain p-2"
+                  sizes="(min-width: 1280px) 440px, (min-width: 1024px) 36vw, 440px"
+                  className="object-cover"
                 />
+                <span
+                  aria-hidden
+                  className="absolute bottom-2.5 right-2.5 grid size-9 place-items-center rounded-full bg-dark/75 text-light opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                >
+                  <svg viewBox="0 0 20 20" className="size-4">
+                    <path
+                      d="M8.5 3.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm3.6 8.6 4.4 4.4M8.5 6.5v4M6.5 8.5h4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
               </span>
-              {letter.caption && (
-                <span className="mt-3 text-pretty text-[14px] leading-[1.4] text-dark/70">
-                  {letter.caption}
+              {(letter.org || letter.note) && (
+                <span className="mt-3 flex flex-col gap-1 pr-1">
+                  {letter.org && (
+                    <span className="text-pretty text-[14px] font-semibold leading-[1.3] text-dark">
+                      {letter.org}
+                    </span>
+                  )}
+                  {letter.note && (
+                    <span className="text-pretty text-[13px] leading-[1.4] text-dark/60">
+                      {letter.note}
+                    </span>
+                  )}
                 </span>
               )}
             </button>
           </li>
         ))}
+        {/* soaks up the free space of the last row */}
+        <li aria-hidden className="hidden lg:block lg:grow-[1000] lg:basis-0" />
       </ul>
 
       <dialog
@@ -95,10 +139,10 @@ const ThanksLettersGrid = ({
               <span className="tabular-nums text-light">
                 {index + 1} / {total}
               </span>
-              {current?.caption && (
+              {(current?.org || current?.note) && (
                 <>
                   <span className="mx-2 text-white/30">·</span>
-                  {current.caption}
+                  {[current.org, current.note].filter(Boolean).join(" · ")}
                 </>
               )}
             </p>
