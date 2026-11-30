@@ -12,6 +12,8 @@ const ICONS: LineIconName[] = [
   "building",
   "layers",
   "scales",
+  "shield",
+  "document",
   "compass",
 ];
 
@@ -48,7 +50,7 @@ const HomeAudience = async () => {
                 </span>
               ))}
               <span className="grid size-11 place-items-center rounded-full bg-accent-strong text-[13px] font-semibold text-light ring-[3px] ring-white">
-                +2
+                +{Math.max(list.length - 4, 0)}
               </span>
             </div>
             <div>
